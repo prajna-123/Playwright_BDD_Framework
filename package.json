@@ -1,0 +1,24 @@
+{
+  "name": "playwright-bdd-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Playwright, TypeScript, and Cucumber BDD framework",
+  "type": "commonjs",
+  "scripts": {
+    "test:bdd": "tsx test-runner/runner.ts",
+    "test:bdd:html": "tsx test-runner/runner.ts --html",
+    "test:bdd:headed": "tsx test-runner/runner.ts --headed",
+    "test:bdd:smoke": "tsx test-runner/runner.ts --tags @smoke"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^11.3.0",
+    "dotenv": "^16.4.7",
+    "playwright": "^1.51.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "playwright-bdd": "^10.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
