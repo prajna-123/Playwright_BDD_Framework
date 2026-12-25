@@ -57,6 +57,8 @@ TIMEOUT=30000
 
 Select the environment with `TEST_ENV=qa` or `TEST_ENV=uat`. QA is the default. Variables already present in the process environment generally take precedence over values in the selected file. On Windows, `USERNAME` is also the OS account variable, so the framework uses the selected environment file's login when it detects that default account value. The supplied `.env` files are ignored by Git so local credentials are not committed.
 
+For GitHub Actions, add repository secrets named `BDD_USERNAME` and `BDD_PASSWORD`. The workflows use them to create the ignored QA environment file for each run.
+
 PowerShell example:
 
 ```powershell
