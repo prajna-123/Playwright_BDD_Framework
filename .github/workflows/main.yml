@@ -28,6 +28,17 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Check required repository secrets
+        shell: bash
+        env:
+          BDD_USERNAME: ${{ secrets.BDD_USERNAME }}
+          BDD_PASSWORD: ${{ secrets.BDD_PASSWORD }}
+        run: |
+          if [[ -z "$BDD_USERNAME" || -z "$BDD_PASSWORD" ]]; then
+            echo "::error::Configure repository Actions secrets BDD_USERNAME and BDD_PASSWORD."
+            exit 1
+          fi
+
       - name: Create QA environment file
         shell: bash
         env:
