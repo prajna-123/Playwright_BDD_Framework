@@ -1,5 +1,4 @@
-
-name: BDDPlaywright CI
+name: BDD Playwright CI
 
 on:
   push:
@@ -8,18 +7,21 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
-    name: Run BDD Tests
+    name: Run BDD tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
@@ -27,24 +29,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
-      - name: Generate BDD tests
-        run: npx bddgen
+      - name: Create QA environment file
+        shell: bash
+        env:
+          BDD_USERNAME: ${{ secrets.BDD_USERNAME }}
+          BDD_PASSWORD: ${{ secrets.BDD_PASSWORD }}
+        run: |
+          cat > config/.env.qa <<'EOF'
+          BASE_URL=https://www.saucedemo.com
+          BROWSER=chromium
+          HEADLESS=true
+          TIMEOUT=30000
+          EOF
+          printf 'USERNAME=%s\nPASSWORD=%s\n' "$BDD_USERNAME" "$BDD_PASSWORD" >> config/.env.qa
 
       - name: Run BDD tests
-        run: ENV=dev npx playwright test
+        env:
+          TEST_ENV: qa
+        run: npm run test:bdd
 
-      - name: Upload test results
+      - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: bdd-test-results
           path: |
-            allure-results/
-            allure-report/
-            test-results/
             reports/
+            screenshots/
           if-no-files-found: ignore
           retention-days: 14
